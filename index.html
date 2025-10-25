@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Weather</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 2rem;
+            transition: background 1s ease;
+            color: #fff;
+        }
+
+        select, label {
+            margin: 10px;
+            font-size: 1rem;
+        }
+
+        .weather {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+        }
+
+        #icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        #time {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Погода</h1>
+
+    <select id="city">
+        <option value="moscow">Москва</option>
+        <option value="spb">Санкт-Петербург</option>
+        <option value="ekb">Екатеринбург</option>
+        <option value="sochi">Сочи</option>
+    </select>
+
+    <label>
+        <input type="checkbox" id="unit" />
+        Показать в °F
+    </label>
+
+    <div class="weather">
+        <div id="icon"></div>
+        <div class="temperature" id="temp"></div>
+        <div class="weather-desc" id="desc"></div>
+    </div>
+
+    <div id="time"></div>
+
+    <script>
+        const weatherData = {
+            moscow: { temp: 18, desc: 'Облачно', icon: '☁️' },
+            spb: { temp: 15, desc: 'Дождливо', icon: '🌧️' },
+            ekb: { temp: 20, desc: 'Солнечно', icon: '☀️' },
+            sochi: { temp: 28, desc: 'Жарко', icon: '🔥' }
+        };
+
+        const citySelect = document.getElementById('city');
+        const tempEl = document.getElementById('temp');
+        const descEl = document.getElementById('desc');
+        const iconEl = document.getElementById('icon');
+        const unitToggle = document.getElementById('unit');
+
+        function updateWeather(city) {
+            const data = weatherData[city];
+            let temp = data.temp;
+            if (unitToggle.checked) temp = (temp * 9 / 5) + 32;
+            tempEl.textContent = Math.round(temp) + (unitToggle.checked ? '°F' : '°C');
+            descEl.textContent = data.desc;
+            iconEl.textContent = data.icon;
+            updateBackground(data.desc);
+        }
+
+        function updateBackground(desc) {
+            if (desc.includes('Солнечно') || desc.includes('Жарко')) {
+                document.body.style.background = 'linear-gradient(to top, #ff9966, #ff5e62)';
+            } else if (desc.includes('Дожд')) {
+                document.body.style.background = 'linear-gradient(to top, #00c6fb, #005bea)';
+            } else if (desc.includes('Облачно')) {
+                document.body.style.background = 'linear-gradient(to top, #bdc3c7, #2c3e50)';
+            } else {
+                document.body.style.background = 'linear-gradient(to top, #83a4d4, #b6fbff)';
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('time').textContent =
+                now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        citySelect.addEventListener('change', () => updateWeather(citySelect.value));
+        unitToggle.addEventListener('change', () => updateWeather(citySelect.value));
+        setInterval(updateTime, 1000);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            citySelect.value = 'moscow';
+            updateWeather('moscow');
+            updateTime();
+        });
+    </script>
+</body>
+</html>
